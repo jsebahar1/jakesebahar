@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How does adult obesity prevalence vary across income levels in U.S. counties?</title>
+  <meta name="description" content="An interactive data brief exploring county obesity prevalence and median household income." />
+
+  <style>
+    :root{
+      /* Light page background, navy cards */
+      --page: #f7f9fc;
+      --page2:#eef3fb;
+
+      --navy0:#050a1a;
+      --navy1:#0a1230;
+      --navy2:#111c40;
+
+      --card: rgba(10,18,48,0.96);
+      --card2: rgba(17,28,64,0.92);
+      --border: rgba(255,255,255,0.14);
+
+      --text: rgba(255,255,255,0.94);
+      --muted: rgba(255,255,255,0.78);
+      --muted2: rgba(255,255,255,0.64);
+
+      --accent: #2563eb;
+      --accentDark: #7dd3fc;
+      --accent2: #a78bfa;
+
+      --max: 1040px;
+      --radius: 20px;
+      --shadow: 0 18px 55px rgba(2,6,23,0.18);
+      --shadowCard: 0 22px 70px rgba(2,6,23,0.40);
+    }
+
+    *{box-sizing:border-box;}
+
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      line-height: 1.75;
+      font-size: 18px;
+      color: #0b1020;
+      background:
+        radial-gradient(900px 520px at 18% 10%, rgba(37,99,235,0.10), transparent 60%),
+        radial-gradient(900px 520px at 82% 16%, rgba(167,139,250,0.10), transparent 60%),
+        linear-gradient(180deg, var(--page), var(--page2));
+    }
+
+    a{ color: var(--accent); text-decoration: none; }
+    a:hover{ text-decoration: underline; }
+
+    .wrap{
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 56px 20px 0;
+    }
+
+    /* Subtle top bar */
+    .topline{
+      height: 6px;
+      width: 100%;
+      background: linear-gradient(90deg, rgba(37,99,235,0.85), rgba(125,211,252,0.85), rgba(167,139,250,0.85));
+    }
+
+    header.hero{
+      border: 1px solid rgba(2,6,23,0.08);
+      background: rgba(255,255,255,0.86);
+      border-radius: calc(var(--radius) + 2px);
+      box-shadow: var(--shadow);
+      padding: 34px 28px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(6px);
+    }
+
+    header.hero:before{
+      content:"";
+      position:absolute;
+      inset:-120px -140px auto auto;
+      width: 520px;
+      height: 420px;
+      background: radial-gradient(circle at 30% 30%, rgba(37,99,235,0.20), transparent 64%);
+      transform: rotate(10deg);
+      pointer-events:none;
+      filter: blur(1px);
+    }
+
+    header.hero:after{
+      content:"";
+      position:absolute;
+      inset:auto auto -160px -150px;
+      width: 520px;
+      height: 420px;
+      background: radial-gradient(circle at 55% 45%, rgba(167,139,250,0.18), transparent 64%);
+      pointer-events:none;
+      filter: blur(1px);
+    }
+
+    .kicker{
+      font-size: 13px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: rgba(2,6,23,0.62);
+      margin: 0 0 10px;
+    }
+
+    h1{
+      margin: 0 0 14px;
+      line-height: 1.10;
+      font-size: clamp(30px, 4.2vw, 52px);
+      letter-spacing: -0.015em;
+      color: #0b1020;
+    }
+
+    .meta{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin-top: 14px;
+      color: rgba(2,6,23,0.70);
+      font-size: 16px;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 10px 12px;
+      border: 1px solid rgba(2,6,23,0.10);
+      background: rgba(255,255,255,0.70);
+      border-radius: 999px;
+    }
+
+    main{
+      margin-top: 22px;
+      display: grid;
+      gap: 18px;
+      padding-bottom: 34px;
+    }
+
+    .card{
+      border: 1px solid rgba(255,255,255,0.10);
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      border-radius: var(--radius);
+      box-shadow: var(--shadowCard);
+      padding: 24px 24px 18px;
+      color: var(--text);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:before{
+      content:"";
+      position:absolute;
+      inset:-120px auto auto -120px;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle at 40% 40%, rgba(125,211,252,0.10), transparent 62%);
+      pointer-events:none;
+      filter: blur(1px);
+    }
+
+    .card h2{
+      margin: 0 0 10px;
+      font-size: 22px;
+      letter-spacing: 0.01em;
+      color: rgba(255,255,255,0.96);
+    }
+
+    .card p{
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .lede{
+      font-size: 19px;
+      color: rgba(255,255,255,0.88);
+    }
+
+    .viz{
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.15);
+      margin-top: 12px;
+      box-shadow: 0 10px 36px rgba(0,0,0,0.26);
+    }
+
+    .tableauPlaceholder{ width: 100%; }
+
+    .caption{
+      margin-top: 12px;
+      font-size: 15px;
+      color: rgba(255,255,255,0.70);
+    }
+
+    .sectionTitleRow{
+      display:flex;
+      gap:12px;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .divider{
+      height: 1px;
+      background: rgba(255,255,255,0.14);
+      margin: 12px 0 10px;
+    }
+
+    /* New: Obesity definition image block under the intro */
+    .inlineMedia{
+      margin: 12px auto 0;
+      max-width: 560px; /* smaller than full card */
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+    }
+
+    .inlineMedia img{
+      width: 100%;
+      display: block;
+      height: auto;
+    }
+
+    .inlineMedia .imgCap{
+      padding: 10px 12px;
+      font-size: 14px;
+      color: rgba(255,255,255,0.78);
+      border-top: 1px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.12);
+    }
+
+    /* Conclusion section note box */
+    .noteBox{
+      margin-top: 10px;
+      padding: 14px 14px;
+      border-radius: 14px;
+      border: 1px dashed rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.82);
+      font-size: 16px;
+    }
+
+    /* Bottom sources block */
+    footer.sources{
+      margin-top: 12px;
+      background: linear-gradient(180deg, #070b18, #040712);
+      border-top: 1px solid rgba(2,6,23,0.14);
+      padding: 28px 0 42px;
+    }
+
+    .sources .wrap{
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    .sources h3{
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: rgba(255,255,255,0.96);
+      letter-spacing: 0.01em;
+    }
+
+    .sources p, .sources li{
+      color: rgba(255,255,255,0.78);
+      font-size: 15px;
+      margin: 0;
+    }
+
+    .sources ul{
+      margin: 10px 0 0 18px;
+      padding: 0;
+    }
+
+    .sources li{
+      margin: 8px 0;
+    }
+
+    .sources .small{
+      margin-top: 12px;
+      color: rgba(255,255,255,0.62);
+      font-size: 13px;
+    }
+
+    /* Small screen tweaks */
+    @media (max-width: 520px){
+      body{ font-size: 17px; }
+      .wrap{ padding: 38px 14px 0; }
+      header.hero{ padding: 26px 18px; }
+      .card{ padding: 20px 16px 14px; }
+      .card h2{ font-size: 20px; }
+      .card p{ font-size: 17px; }
+      .lede{ font-size: 18px; }
+      .inlineMedia{ max-width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topline"></div>
+
+  <div class="wrap">
+    <header class="hero">
+      <p class="kicker">Interactive data brief</p>
+      <h1>How does adult obesity prevalence vary across income levels in U.S. counties?</h1>
+
+      <div class="meta">
+        <span class="pill"><strong style="color:#0b1020; font-weight:700;">Jake Sebahar</strong></span>
+        <span class="pill">University of Utah</span>
+        <span class="pill">February 4th, 2025</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="sectionTitleRow">
+          <h2 style="margin:0;">Introduction</h2>
+        </div>
+        <div class="divider"></div>
+
+        <p class="lede">
+          What is the best way to win the war on obesity in the United States? Could it be eliminating poverty first?
+          In the medieval ages, obesity was a status of wealth as only the very rich Kings and Nobles
+          could afford enough food to eat enough to become obese, while the poor were frail because they could not afford to eat 
+          a full meal every day.
+        </p>
+
+        <p class="lede">
+          However, in today’s day and age, the tides have turned. It is not a question of whether or not you can afford to buy enough food to satisfy your hunger,
+          but can you afford the healthy food and lifestyle that is necessary to remain below the average obesity metric.
+          The average obesity rate in the United States is 36%, but are these people wealthy?
+        </p>
+
+        <p class="lede">
+          In America, it has become cheaper to eat processed foods that directly contribute to obesity than it is to eat real foods that provide necessary nutrients with less calories.
+          Also access to healthy lifestyle items like a gym membership or sports teams have also increased in price, but remain vital parts to maintaining a healthy lifestyle.
+          So the argument can be made that a healthy lifestyle is trapped behind a paywall, but let's see what the data says.
+        </p>
+
+        <!-- Image moved below the introduction + smaller + description -->
+        <div class="inlineMedia" aria-label="Obesity definition image">
+          <img
+            src="https://cdn.shopify.com/s/files/1/0011/7958/2517/files/bmi-body-mass-index-for-plus-size-obese-chart.jpg?v=1586289163"
+            alt="BMI chart showing obesity threshold"
+            loading="lazy"
+          />
+          <div class="imgCap">
+            This chart shows the BMI ranges used to classify weight status. In most clinical settings, a BMI of 30 or higher is considered obese.
+            <span style="opacity:0.85;">Image credit: BraceAbility</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="sectionTitleRow">
+          <h2 style="margin:0;">Figure 1. Median income distribution by county, colored by obesity rate</h2>
+        </div>
+        <p>
+          This graph shows the median income distribution in the United States by county. The color shows the obesity rate (%) in that bin.
+          The key takeaway from this graph is that we see that counties with lower median income tend to have higher obesity rates.
+        </p>
+
+        <div class="viz">
+          <!-- Histogram embed -->
+          <div class='tableauPlaceholder' id='viz1770232904723' style='position: relative'>
+            <noscript>
+              <a href='#'>
+                <img alt='Histogram of Median Houeshold Income by County '
+                     src='https://public.tableau.com/static/images/50/5090Workbook3/Sheet3/1_rss.png'
+                     style='border: none' />
+              </a>
+            </noscript>
+            <object class='tableauViz' style='display:none;'>
+              <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' />
+              <param name='embed_code_version' value='3' />
+              <param name='site_root' value='' />
+              <param name='name' value='5090Workbook3&#47;Sheet3' />
+              <param name='tabs' value='no' />
+              <param name='toolbar' value='yes' />
+              <param name='static_image' value='https%3A%2F%2Fpublic.tableau.com%2Fstatic%2Fimages%2F50%2F5090Workbook3%2FSheet3%2F1.png' />
+              <param name='animate_transition' value='yes' />
+              <param name='display_static_image' value='yes' />
+              <param name='display_spinner' value='yes' />
+              <param name='display_overlay' value='yes' />
+              <param name='display_count' value='yes' />
+              <param name='language' value='en-US' />
+              <param name='filter' value='publish=yes' />
+            </object>
+          </div>
+          <script type='text/javascript'>
+            var divElement = document.getElementById('viz1770232904723');
+            var vizElement = divElement.getElementsByTagName('object')[0];
+            vizElement.style.width='100%';
+            vizElement.style.height=(divElement.offsetWidth*0.75)+'px';
+            var scriptElement = document.createElement('script');
+            scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+            vizElement.parentNode.insertBefore(scriptElement, vizElement);
+          </script>
+          <!-- End histogram embed -->
+        </div>
+
+        <p class="caption">
+          Interpretation: the color gradient suggests higher obesity rates are more concentrated among lower-income bins.
+        </p>
+
+        <p class="lede">
+          This may surprise some people, but in today’s America this relationship is very understandable. Lower income does not mean that they can’t afford food,
+          but it now means they can only afford low-quality food that leads to obesity and can not afford to purchase everything that enhances your health. 
+          Let’s look at this relationship further.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="sectionTitleRow">
+          <h2 style="margin:0;">Figure 2. Income vs obesity at the county and state level</h2>
+        </div>
+        <p>
+          This graph shows the relationship between median household income and adult obesity rate (%) at the county or state level in 2023.
+          What is clear in almost every case in America is the places with lower income have higher obesity rates.
+        </p>
+
+        <div class="viz">
+          <!-- Scatter embed -->
+          <div class='tableauPlaceholder' id='viz1770232970081' style='position: relative'>
+            <noscript>
+              <a href='#'>
+                <img alt='Median Household Income Vs Adult Obesity RatesAt the State and County Level '
+                     src='https://public.tableau.com/static/images/50/5090Workbook2/Scatterplot/1_rss.png'
+                     style='border: none' />
+              </a>
+            </noscript>
+            <object class='tableauViz' style='display:none;'>
+              <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' />
+              <param name='embed_code_version' value='3' />
+              <param name='site_root' value='' />
+              <param name='name' value='5090Workbook2&#47;Scatterplot' />
+              <param name='tabs' value='no' />
+              <param name='toolbar' value='yes' />
+              <param name='static_image' value='https%3A%2F%2Fpublic.tableau.com%2Fstatic%2Fimages%2F50%2F5090Workbook2%2FScatterplot%2F1.png' />
+              <param name='animate_transition' value='yes' />
+              <param name='display_static_image' value='yes' />
+              <param name='display_spinner' value='yes' />
+              <param name='display_overlay' value='yes' />
+              <param name='display_count' value='yes' />
+              <param name='language' value='en-US' />
+              <param name='filter' value='publish=yes' />
+            </object>
+          </div>
+          <script type='text/javascript'>
+            var divElement = document.getElementById('viz1770232970081');
+            var vizElement = divElement.getElementsByTagName('object')[0];
+            vizElement.style.width='100%';
+            vizElement.style.height=(divElement.offsetWidth*0.75)+'px';
+            var scriptElement = document.createElement('script');
+            scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+            vizElement.parentNode.insertBefore(scriptElement, vizElement);
+          </script>
+          <!-- End scatter embed -->
+        </div>
+
+        <p class="lede">
+          This provides evidence for my claim from earlier, but it is important to note that this is not a causal estimate as there are likely other variables
+          that help to explain this relationship that are not included. One such variable is education, as people who are educated are more likely to have a higher income,
+          as well as to better understand how they can live a healthy lifestyle and the negative repercussions of living an unhealthy one.
+        </p>
+
+        <p class="lede">
+          A causal estimate would need to include education as a control, as well as other variables such as food access, gym access and membership fees,
+          and access to health care. The next question I will look to answer using the data is where is the obesity in the United States, and what do the income levels look like in the obese areas.
+          Are the more urban areas more or less obese? Let’s take a look.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="sectionTitleRow">
+          <h2 style="margin:0;">Figure 3. County map of obesity rates, filterable by income</h2>
+        </div>
+        <p>
+          This map shows obesity throughout the United States and is able to be filtered by income.
+        </p>
+
+        <div class="viz">
+          <!-- Map embed -->
+          <div class='tableauPlaceholder' id='viz1770232936211' style='position: relative'>
+            <noscript>
+              <a href='#'>
+                <img alt='Adult Obesity Rates By County, With Median Household Income '
+                     src='https://public.tableau.com/static/images/50/5090Workbook/Map/1_rss.png'
+                     style='border: none' />
+              </a>
+            </noscript>
+            <object class='tableauViz' style='display:none;'>
+              <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' />
+              <param name='embed_code_version' value='3' />
+              <param name='site_root' value='' />
+              <param name='name' value='5090Workbook&#47;Map' />
+              <param name='tabs' value='no' />
+              <param name='toolbar' value='yes' />
+              <param name='static_image' value='https%3A%2F%2Fpublic.tableau.com%2Fstatic%2Fimages%2F50%2F5090Workbook%2FMap%2F1.png' />
+              <param name='animate_transition' value='yes' />
+              <param name='display_static_image' value='yes' />
+              <param name='display_spinner' value='yes' />
+              <param name='display_overlay' value='yes' />
+              <param name='display_count' value='yes' />
+              <param name='language' value='en-US' />
+              <param name='filter' value='publish=yes' />
+              <param name='filter' value='showOnboarding=true' />
+            </object>
+          </div>
+          <script type='text/javascript'>
+            var divElement = document.getElementById('viz1770232936211');
+            var vizElement = divElement.getElementsByTagName('object')[0];
+            vizElement.style.width='100%';
+            vizElement.style.height=(divElement.offsetWidth*0.75)+'px';
+            var scriptElement = document.createElement('script');
+            scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+            vizElement.parentNode.insertBefore(scriptElement, vizElement);
+          </script>
+          <!-- End map embed -->
+        </div>
+
+        <p class="lede">
+          It appears the most obese counties in the country are all in the South.
+          This also provides more evidence for my claim, as the Bible Belt is the poorest and one of the more uneducated areas in the United States.
+          So we would expect that to be the area with the highest obesity rates and this is true.
+          18/20 of the most obese counties are in this region.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="sectionTitleRow">
+          <h2 style="margin:0;">Conclusion</h2>
+        </div>
+        <div class="divider"></div>
+
+        <div class="noteBox">
+          Understanding this issue is the first piece of this puzzle to combat adult obesity. 
+          The poorer the area is, the more obesity there is. 
+          The reasons may differ in these areas whether it is education or access to goods and services that make lifestyles healthier, but income remains a core issue.
+        </div>
+
+        <p class="lede">
+          It appears to be the case that the most impoverished counties in America have the highest obesity rates.
+          We see this in multiple ways through interacting with the data.
+          In conclusion the relationship between obesity rates and income suggests that people who make less money have a harder time maintaining a healthy lifestyle and staying below the obesity metric. 
+          So use this data to come to your own conclusion to the question: is the best way to combat obesity to eliminate poverty?
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="sources">
+    <div class="wrap">
+      <h3>Sources</h3>
+      <ul>
+        <li>Data Source: County Health Rankings and Roadmaps</li>
+        <li>
+          <a href="https://www.countyhealthrankings.org/health-data/methodology-and-sources/data-documentation/national-data-documentation-2010-2023" target="_blank" rel="noopener noreferrer">
+            National Data Documentation (2010–2023)
+          </a>
+        </li>
+        <li>Graphs made using Tableau</li>
+        <li>Image credit: BraceAbility</li>
+      </ul>
+      <p class="small">University of Utah</p>
+    </div>
+  </footer>
+</body>
+</html>
